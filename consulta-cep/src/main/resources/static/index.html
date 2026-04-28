@@ -1,0 +1,90 @@
+<html>
+    <head>
+        <meta charset="UTF-8">
+        <style>
+            h1{
+                font-size: 40px;
+                cursor: pointer;
+                padding: 18px;
+                border-radius: 10px;
+                transition: color .2s;
+            }
+        
+            #resultado{
+                font-size: 18px;
+                padding: 10px 15px;
+                border: 1px solid #ccc;
+                border-radius: 8px;
+                transition: white;
+            }
+            body{
+                background: #f3f4f6;
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+                min-height: 100vh;
+                font-family: Arial,sans-serif;
+                gap: 20px;
+            }
+        </style>
+    </head>
+<body>
+    <h1 id="titulo">Digite o CEP</h1>
+    <input type="text" id="cepInput" placeholder="Ex: 01001000" maxlength="9" style="padding: 10px; font-size: 18px; border-radius: 5px; border: 1px solid #ccc;">
+    <button id="salvarBtn">Buscar CEP</button>
+    <div id="Resultado">
+        
+    </div>
+    <script>
+        const titulo = document.getElementById("titulo");
+        const cepInput = document.getElementById("cepInput");
+        const resultado = document.getElementById("Resultado");
+        const salvarBtn = document.getElementById("salvarBtn");
+
+        // Carregar CEP salvo ao carregar a página
+        window.addEventListener("load", () => {
+            const cepSalvo = localStorage.getItem("cepSalvo");
+            if (cepSalvo) {
+                cepInput.value = cepSalvo;
+            }
+        });
+
+        salvarBtn.addEventListener("click", async () => {
+            const cep = cepInput.value.replace(/\D/g, ""); 
+            if (cep.length !== 8) {
+                resultado.textContent = "Digite um CEP válido com 8 dígitos.";
+                return;
+            }
+            
+            localStorage.setItem("cepSalvo", cepInput.value);
+            
+            try {
+                const response = await fetch(`/api/v1/${cep}`);
+                if (!response.ok) {
+                    throw new Error("CEP não encontrado ou erro na API.");
+                }
+                const data = await response.json();
+                resultado.innerHTML = `
+                    <strong>CEP:</strong> ${data.cep}<br>
+                    <strong>Logradouro:</strong> ${data.logradouro || 'N/A'}<br>
+                    <strong>Complemento:</strong> ${data.complemento || 'N/A'}<br>
+                    <strong>Unidade:</strong> ${data.unidade || 'N/A'}<br>
+                    <strong>Bairro:</strong> ${data.bairro || 'N/A'}<br>
+                    <strong>Cidade:</strong> ${data.localidade || 'N/A'}<br>
+                    <strong>UF:</strong> ${data.uf || 'N/A'}<br>
+                    <strong>Estado:</strong> ${data.estado || 'N/A'}<br>
+                    <strong>Região:</strong> ${data.regiao || 'N/A'}<br>
+                    <strong>IBGE:</strong> ${data.ibge || 'N/A'}<br>
+                    <strong>GIA:</strong> ${data.gia || 'N/A'}<br>
+                    <strong>DDD:</strong> ${data.ddd || 'N/A'}<br>
+                    <strong>SIAFI:</strong> ${data.siafi || 'N/A'}
+                `;
+            } catch (error) {
+                resultado.textContent = "Erro: " + error.message;
+            }
+        });
+    </script>
+</body>
+
+    </html>
